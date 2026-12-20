@@ -6,6 +6,7 @@ language:
 library_name: transformers
 pipeline_tag: token-classification
 base_model: FacebookAI/xlm-roberta-base
+license: mit
 tags:
 - named-entity-recognition
 - pii-detection
@@ -135,13 +136,15 @@ The published checkpoint is an experimental baseline. Reproducibility also depen
 
 ## Base model and attribution
 
-SwissPII is derived from **FacebookAI/xlm-roberta-base**, a multilingual pretrained Transformer released under the MIT license.
-
-Base model: https://huggingface.co/FacebookAI/xlm-roberta-base
+SwissPII is derived from FacebookAI/xlm-roberta-base, a multilingual pretrained Transformer released under the MIT License.
 
 The upstream model and its original authors retain their respective attribution and license terms.
 
-The license for the SwissPII project and its fine-tuned weights should be explicitly confirmed before public distribution.
+SwissPII source code and fine-tuned model weights are released under the MIT License.
+
+Copyright (c) 2026 Davide Carboni.
+
+The software and model are provided "AS IS", without warranty of any kind. The MIT License includes a limitation of liability. See the LICENSE file for the complete terms.
 
 ## Author
 
