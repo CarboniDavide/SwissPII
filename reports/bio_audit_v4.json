@@ -1,0 +1,57 @@
+{
+  "splits": {
+    "test": {
+      "bio_tags": {
+        "B-AHV_AVS": 60,
+        "B-CITY": 120,
+        "B-EMAIL": 60,
+        "B-PERSON": 240,
+        "I-AHV_AVS": 360,
+        "I-EMAIL": 360,
+        "I-PERSON": 240,
+        "O": 1460
+      },
+      "failed": 0,
+      "failures": [],
+      "samples": 240,
+      "successful": 240
+    },
+    "train": {
+      "bio_tags": {
+        "B-AHV_AVS": 180,
+        "B-CITY": 360,
+        "B-EMAIL": 180,
+        "B-PERSON": 720,
+        "I-AHV_AVS": 1080,
+        "I-EMAIL": 1080,
+        "I-PERSON": 720,
+        "O": 4402
+      },
+      "failed": 0,
+      "failures": [],
+      "samples": 723,
+      "successful": 723
+    },
+    "validation": {
+      "bio_tags": {
+        "B-AHV_AVS": 60,
+        "B-CITY": 120,
+        "B-EMAIL": 60,
+        "B-PERSON": 240,
+        "I-AHV_AVS": 360,
+        "I-EMAIL": 360,
+        "I-PERSON": 240,
+        "O": 1460
+      },
+      "failed": 0,
+      "failures": [],
+      "samples": 240,
+      "successful": 240
+    }
+  },
+  "total": {
+    "failed": 0,
+    "samples": 1203,
+    "successful": 1203
+  }
+}

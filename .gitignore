@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Testing and tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local datasets and model artifacts
+/datasets/
+/models/
+/checkpoints/
+/outputs/
+*.safetensors
+*.pt
+*.pth
+
+# Editor and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
