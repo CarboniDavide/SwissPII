@@ -40,12 +40,18 @@ It is fine-tuned from XLM-RoBERTa Base and currently supports French, German and
 
 ## Entity categories
 
-The model predicts four entity categories:
+The v0.1 baseline predicts four entity categories:
 
 - **PERSON:** Names of individuals.
 - **CITY:** Geographic locations annotated according to the project's PII policy.
 - **EMAIL:** Complete email addresses.
 - **AHV_AVS:** Swiss social security number patterns.
+
+The project label catalogue also reserves expanded categories for later releases:
+ADDRESS, STREET, POSTAL_CODE, CANTON, PHONE, UID, IBAN, ORGANIZATION and DATE.
+Expanded regex labels can already be detected by the public Python interface, while ORGANIZATION
+and contextual address types require further neural-data coverage before claiming reliable model
+generalization.
 
 Annotations use the BIO tagging scheme, with separate beginning and continuation labels.
 

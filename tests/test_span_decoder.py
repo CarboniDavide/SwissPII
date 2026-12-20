@@ -85,3 +85,16 @@ class TestSpanDecoder(unittest.TestCase):
                 offsets=[(5, 3)],
                 special_mask=[0],
             )
+
+    def test_non_strict_invalid_transition_is_reported(self):
+        decoder = SpanDecoder(
+            ("O", "B-PERSON", "I-PERSON", "B-CITY", "I-CITY"),
+            strict=False,
+        )
+        result = decoder.decode(
+            label_ids=[2],
+            offsets=[(0, 5)],
+            special_mask=[0],
+        )
+        self.assertEqual(result, [])
+        self.assertEqual(len(decoder.invalid_transitions), 1)

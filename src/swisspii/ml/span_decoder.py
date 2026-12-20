@@ -4,8 +4,10 @@ from swisspii.ml.span_metrics import EntitySpan
 class SpanDecoder:
     """Decode BIO token labels into original character spans."""
 
-    def __init__(self, labels: tuple[str, ...]):
+    def __init__(self, labels: tuple[str, ...], strict: bool = True):
         self.labels = labels
+        self.strict = strict
+        self.invalid_transitions: list[dict] = []
 
     def decode(
         self,
@@ -15,6 +17,8 @@ class SpanDecoder:
     ) -> list[EntitySpan]:
         if not (len(label_ids) == len(offsets) == len(special_mask)):
             raise ValueError("Inconsistent sequence lengths")
+
+        self.invalid_transitions = []
 
         entities = []
         current_label = None
@@ -66,7 +70,17 @@ class SpanDecoder:
 
             elif prefix == "I":
                 if current_label != entity_label:
-                    raise ValueError("Invalid I-tag transition")
+                    detail = {
+                        "tag": tag,
+                        "start": start,
+                        "end": end,
+                        "reason": "Invalid I-tag transition",
+                    }
+                    self.invalid_transitions.append(detail)
+                    if self.strict:
+                        raise ValueError("Invalid I-tag transition")
+                    close_entity()
+                    continue
 
                 current_end = end
 

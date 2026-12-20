@@ -15,13 +15,16 @@ from swisspii.ml.torch_dataset import SwissPIITokenDataset
 
 
 def main() -> None:
-    model_path = "models/swisspii-baseline-v0.1"
+    model_path = "models/swisspii-baseline-v0.2"
 
-    tokenizer = AutoTokenizer.from_pretrained(model_path)
+    tokenizer = AutoTokenizer.from_pretrained(
+        model_path,
+        fix_mistral_regex=True,
+    )
 
     encoder = TransformerDatasetEncoder(tokenizer)
 
-    samples = SyntheticDatasetBuilder(seed=42).build_v4()["test"]
+    samples = SyntheticDatasetBuilder(seed=42).build_v5()["test"]
 
     dataset = SwissPIITokenDataset(samples, encoder)
 

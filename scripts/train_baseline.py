@@ -30,7 +30,7 @@ def main() -> None:
     )
 
     encoder = TransformerDatasetEncoder(tokenizer)
-    datasets = SyntheticDatasetBuilder(seed=seed).build_v4()
+    datasets = SyntheticDatasetBuilder(seed=seed).build_v5()
 
     collator = TokenBatchCollator(tokenizer.pad_token_id)
 
@@ -85,7 +85,7 @@ def main() -> None:
     print(f"Train loss: {train_loss:.4f}", flush=True)
     print(f"Validation loss: {validation_loss:.4f}", flush=True)
 
-    output_dir = "models/swisspii-baseline-v0.1"
+    output_dir = "models/swisspii-baseline-v0.2"
 
     model.save_pretrained(output_dir)
     tokenizer.save_pretrained(output_dir)

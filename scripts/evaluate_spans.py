@@ -12,11 +12,12 @@ from swisspii.ml.span_metrics import EntitySpan, SpanMetrics
 
 
 def main() -> None:
-    model_path = "models/swisspii-baseline-v0.1"
+    model_path = "models/swisspii-baseline-v0.2"
 
     tokenizer = AutoTokenizer.from_pretrained(
         model_path,
         use_fast=True,
+        fix_mistral_regex=True,
     )
 
     model = AutoModelForTokenClassification.from_pretrained(model_path)
@@ -27,7 +28,7 @@ def main() -> None:
     )
 
     decoder = SpanDecoder(labels)
-    benchmark = GeneralizationBenchmark().build_v2()
+    benchmark = GeneralizationBenchmark().build_v3()
 
     grouped = defaultdict(
         lambda: {

@@ -2,6 +2,7 @@ import random
 from dataclasses import replace
 from pathlib import Path
 
+from swisspii.datasets.comprehensive_templates import ComprehensiveTemplateRegistry
 from swisspii.datasets.extended_templates import ExtendedTemplateRegistry
 from swisspii.datasets.generator import DatasetGenerator, DatasetSample
 from swisspii.datasets.split_strategy import DatasetSplitStrategy
@@ -263,6 +264,52 @@ class SyntheticDatasetBuilder:
                             entities=entities,
                         )
                     )
+
+            self.validator.validate_dataset(samples)
+            datasets[split] = samples
+
+        return datasets
+
+    def build_v5(self) -> dict[str, list[DatasetSample]]:
+        """Build a comprehensive synthetic dataset with expanded Swiss labels."""
+        registry = ComprehensiveTemplateRegistry()
+        provider = SyntheticValueProvider(seed=self.seed)
+        strategy = DatasetSplitStrategy(seed=self.seed)
+        identity_splits = strategy.split(list(self.PERSONS))
+
+        datasets: dict[str, list[DatasetSample]] = {}
+        split_groups = {
+            "train": identity_splits.train,
+            "validation": identity_splits.validation,
+            "test": identity_splits.test,
+        }
+        for split, persons in split_groups.items():
+            samples = []
+            for person_index, person in enumerate(persons):
+                for city_index, city in enumerate(self.CITIES):
+                    values = provider.generate(
+                        person=person,
+                        city=city,
+                        index=person_index * len(self.CITIES) + city_index,
+                    )
+                    for language in self.LANGUAGES:
+                        for template in registry.list_templates(language):
+                            try:
+                                text, entities = registry.render(template.id, values)
+                            except ValueError:
+                                continue
+
+                            samples.append(
+                                DatasetSample(
+                                    id=(
+                                        f"{split}-{person_index:04d}-"
+                                        f"{city_index:04d}-{template.id}"
+                                    ),
+                                    language=language,
+                                    text=text,
+                                    entities=entities,
+                                )
+                            )
 
             self.validator.validate_dataset(samples)
             datasets[split] = samples

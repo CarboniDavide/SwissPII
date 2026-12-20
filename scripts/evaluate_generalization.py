@@ -14,7 +14,10 @@ from swisspii.ml.metrics import NERMetrics
 def main() -> None:
     model_path = "models/swisspii-baseline-v0.1"
 
-    tokenizer = AutoTokenizer.from_pretrained(model_path)
+    tokenizer = AutoTokenizer.from_pretrained(
+        model_path,
+        fix_mistral_regex=True,
+    )
     encoder = TransformerDatasetEncoder(tokenizer)
 
     model = AutoModelForTokenClassification.from_pretrained(model_path)

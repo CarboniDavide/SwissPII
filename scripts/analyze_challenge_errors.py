@@ -7,11 +7,12 @@ from swisspii.ml.span_metrics import EntitySpan
 
 
 def main() -> None:
-    model_path = "models/swisspii-baseline-v0.1"
+    model_path = "models/swisspii-baseline-v0.2"
 
     tokenizer = AutoTokenizer.from_pretrained(
         model_path,
         use_fast=True,
+        fix_mistral_regex=True,
     )
     model = AutoModelForTokenClassification.from_pretrained(model_path)
     model.eval()
@@ -21,7 +22,7 @@ def main() -> None:
     )
     decoder = SpanDecoder(labels)
 
-    for sample in GeneralizationBenchmark().build_v2():
+    for sample in GeneralizationBenchmark().build_v3():
         encoded = tokenizer(
             sample.text,
             return_offsets_mapping=True,

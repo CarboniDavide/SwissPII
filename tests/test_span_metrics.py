@@ -45,3 +45,12 @@ class TestSpanMetrics(unittest.TestCase):
             [[]],
         )
         self.assertEqual(result["precision"], 0.0)
+
+    def test_evaluate_by_category(self):
+        result = self.metrics.evaluate_by_category(
+            [[self.person, self.city]],
+            [[self.person]],
+            "PERSON",
+        )
+        self.assertEqual(result["category"], "PERSON")
+        self.assertEqual(result["f1"], 1.0)

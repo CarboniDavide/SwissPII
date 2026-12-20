@@ -14,6 +14,15 @@ The annotation policy distinguishes entity recognition from contextual personal-
 | CITY | A locality associated with an identifiable person's personal information. |
 | EMAIL | An email address that may identify or contact an individual. |
 | AHV_AVS | A Swiss social security identifier associated with an individual. |
+| ADDRESS | A complete street address associated with an identifiable person. |
+| STREET | The street name and number component of a Swiss address. |
+| POSTAL_CODE | A four-digit Swiss postal code. |
+| CANTON | A Swiss canton name or official abbreviation in personal context. |
+| PHONE | A Swiss or international telephone number used as a personal contact. |
+| UID | A Swiss enterprise identifier; not treated as proof of a real unassigned entity. |
+| IBAN | An international bank account number, including Swiss IBANs. |
+| ORGANIZATION | An organization contextually associated with an identifiable person. |
+| DATE | A date associated with an individual or personal record. |
 
 ## 3. Annotation rules
 

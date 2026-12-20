@@ -32,6 +32,9 @@ ml = [
     "seqeval",
     "accelerate",
 ]
+huggingface = [
+    "huggingface_hub",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -4,23 +4,20 @@ from swisspii.ml.neural_detector import NeuralNERDetector
 
 
 def main() -> None:
-    neural = NeuralNERDetector(
-        "models/swisspii-baseline-v0.1"
-    )
+    neural = NeuralNERDetector("models/swisspii-baseline-v0.2")
 
-    engine = PIIEngine([
-        NeuralDetectorAdapter(neural),
-    ])
+    engine = PIIEngine(
+        [
+            NeuralDetectorAdapter(neural),
+        ]
+    )
 
     text = "Marie Dupont habite à Lausanne."
 
     entities = engine.detect(text)
 
     for entity in entities:
-        print(
-            f"{entity.type}: {entity.value!r} "
-            f"({entity.start}, {entity.end})"
-        )
+        print(f"{entity.type}: {entity.value!r} ({entity.start}, {entity.end})")
 
     assert len(entities) == 2
     assert entities[0].type == "PERSON"

@@ -11,13 +11,14 @@ Early development. Not suitable for production use.
 - Object-oriented architecture
 - Regex-based PII detection
 - Swiss AHV/AVS checksum validation
+- Swiss UID, IBAN and phone format validation
+- Expanded address and Swiss identifier labels
 - Extensible detector engine
 - Automated unit tests
 
 ## Roadmap
 
-- Multilingual NER model
-- Synthetic Swiss PII dataset
+- Broader multilingual NER evaluation
+- Larger independent challenge datasets
 - Reversible pseudonymization
-- Model evaluation and benchmarks
-- Hugging Face publication
+- Production-grade anonymization safeguards

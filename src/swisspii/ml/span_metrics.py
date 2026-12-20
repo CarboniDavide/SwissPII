@@ -46,3 +46,25 @@ class SpanMetrics:
             "recall": recall,
             "f1": f1,
         }
+
+    @staticmethod
+    def evaluate_by_category(
+        predictions: list[list[EntitySpan]],
+        references: list[list[EntitySpan]],
+        category: str,
+    ) -> dict:
+        if len(predictions) != len(references):
+            raise ValueError("Different numbers of samples")
+
+        filtered_predictions = [
+            [span for span in spans if span.label == category] for spans in predictions
+        ]
+        filtered_references = [
+            [span for span in spans if span.label == category] for spans in references
+        ]
+        result = SpanMetrics.evaluate(
+            filtered_predictions,
+            filtered_references,
+        )
+        result["category"] = category
+        return result

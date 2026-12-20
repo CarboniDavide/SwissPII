@@ -185,3 +185,67 @@ class GeneralizationBenchmark:
             self._sample(sample_id, language, text, values)
             for sample_id, language, text, values in cases
         ]
+
+    def build_v3(self) -> list[DatasetSample]:
+        """Build expanded held-out Swiss PII diagnostic samples."""
+        cases = [
+            (
+                "international-fr-001",
+                "fr",
+                "Claire Morel habite Rue de Genève 12, 1204 Genève.",
+                [
+                    ("PERSON", "Claire Morel"),
+                    ("STREET", "Rue de Genève"),
+                    ("POSTAL_CODE", "1204"),
+                    ("CITY", "Genève"),
+                ],
+            ),
+            (
+                "international-fr-002",
+                "fr",
+                "UID CHE-123.456.789 et IBAN CH93 0076 2011 6238 5295 7.",
+                [
+                    ("UID", "CHE-123.456.789"),
+                    ("IBAN", "CH93 0076 2011 6238 5295 7"),
+                ],
+            ),
+            (
+                "international-de-001",
+                "de",
+                "Markus Frei ist unter +41 79 123 45 67 erreichbar.",
+                [
+                    ("PERSON", "Markus Frei"),
+                    ("PHONE", "+41 79 123 45 67"),
+                ],
+            ),
+            (
+                "international-de-002",
+                "de",
+                "Das Formular enthält den Kanton ZH und das Datum 21.12.2026.",
+                [
+                    ("CANTON", "ZH"),
+                    ("DATE", "21.12.2026"),
+                ],
+            ),
+            (
+                "international-it-001",
+                "it",
+                "Giulia Bernasconi lavora presso Ente Cantonale Esempio a Lugano.",
+                [
+                    ("PERSON", "Giulia Bernasconi"),
+                    ("ORGANIZATION", "Ente Cantonale Esempio"),
+                    ("CITY", "Lugano"),
+                ],
+            ),
+            (
+                "international-it-002",
+                "it",
+                "Lugano e Zürich sono città svizzere senza dati personali.",
+                [],
+            ),
+        ]
+
+        return [
+            self._sample(sample_id, language, text, values)
+            for sample_id, language, text, values in cases
+        ]

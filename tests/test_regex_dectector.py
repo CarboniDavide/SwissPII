@@ -49,6 +49,27 @@ class TestRegexDetector(unittest.TestCase):
         entities = self.detector.detect("7560000000002")
         self.assertTrue(entities[0].is_valid)
 
+    def test_uid_detection(self):
+        entities = self.detector.detect("UID CHE-123.456.788")
+        entity = next(item for item in entities if item.type == "UID")
+        self.assertTrue(entity.is_valid)
+
+    def test_iban_detection(self):
+        entities = self.detector.detect("IBAN CH93 0076 2011 6238 5295 7")
+        entity = next(item for item in entities if item.type == "IBAN")
+        self.assertTrue(entity.is_valid)
+
+    def test_phone_detection(self):
+        entities = self.detector.detect("Joignez-moi au +41 79 123 45 67")
+        entity = next(item for item in entities if item.type == "PHONE")
+        self.assertTrue(entity.is_valid)
+
+    def test_postal_code_and_canton_detection(self):
+        entities = self.detector.detect("1204 Genève, canton GE")
+        types = {entity.type for entity in entities}
+        self.assertIn("POSTAL_CODE", types)
+        self.assertIn("CANTON", types)
+
 
 if __name__ == "__main__":
     unittest.main()

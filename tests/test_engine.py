@@ -1,6 +1,7 @@
 import unittest
 
 from swisspii.core.engine import PIIEngine
+from swisspii.core.entities import PIIEntity
 from swisspii.detectors.base import BaseDetector
 from swisspii.detectors.regex_detector import RegexDetector
 
@@ -54,6 +55,19 @@ class TestPIIEngine(unittest.TestCase):
 
         entities = engine.detect("test@example.com")
         self.assertEqual(len(entities), 1)
+
+    def test_overlap_resolution_is_opt_in(self):
+        class OverlapDetector(BaseDetector):
+            def detect(self, text):
+                return [
+                    PIIEntity("EMAIL", "test@example.com", 0, 16),
+                    PIIEntity("PERSON", "test", 0, 4),
+                ]
+
+        engine = PIIEngine([OverlapDetector()], resolve_overlaps=True)
+        entities = engine.detect("test@example.com")
+        self.assertEqual(len(entities), 1)
+        self.assertEqual(entities[0].type, "EMAIL")
 
 
 if __name__ == "__main__":
