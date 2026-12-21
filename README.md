@@ -76,6 +76,17 @@ for entity in entities:
 Use synthetic or authorized test data. The repository does not include real personal
 information.
 
+## PDF document API
+
+An optional experimental HTTP service analyzes text-based and scanned PDFs using
+local Tesseract OCR. It does not redact PDFs or guarantee complete PII detection.
+The default service uses regex detection only.
+
+See the [document API guide](docs/document_api.md) for Docker setup, request and
+response contracts, privacy limits and dependency licensing. In particular,
+PyMuPDF is available under AGPLv3 or a commercial license and has terms separate
+from SwissPII's MIT license.
+
 ## Neural evaluation
 
 To run the tests using the project container:

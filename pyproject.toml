@@ -22,6 +22,7 @@ classifiers = [
 dev = [
     "pytest>=8,<10",
     "ruff>=0.9,<1",
+    "httpx>=0.27,<1",
 ]
 
 ml = [
@@ -34,6 +35,12 @@ ml = [
 ]
 huggingface = [
     "huggingface_hub",
+]
+documents = [
+    "PyMuPDF>=1.24,<2",
+    "fastapi>=0.110,<1",
+    "python-multipart>=0.0.37,<1",
+    "uvicorn>=0.29,<1",
 ]
 
 [tool.setuptools.packages.find]
