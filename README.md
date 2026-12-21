@@ -1,14 +1,36 @@
+<div align="center">
+
+<img src="docs/assets/swisspii-intro.jpeg" alt="SwissPII experimental multilingual PII detection" width="800" />
+
 # SwissPII
 
-SwissPII is an experimental, local-first Python project for detecting potentially
-personally identifiable information in Swiss contexts, including French, German,
-Italian and English.
+### Experimental, local-first PII detection for Swiss contexts
 
-It combines rule-based detection with an optional XLM-RoBERTa token-classification
-model. The project is intended for research, controlled evaluation and software
-engineering experimentation.
+**_Detect potentially identifiable information across French, German, Italian and English._**
 
-**Status:** Experimental / Not production-ready
+<p>
+<img src="https://img.shields.io/badge/100%25-LOCAL-7c3aed?style=for-the-badge" alt="Local-first" />
+<img src="https://img.shields.io/badge/GDPR-BY%20DESIGN-7c3aed?style=for-the-badge" alt="Privacy-focused design" />
+<img src="https://img.shields.io/badge/EXPERIMENTAL-NOT%20PRODUCTION%20READY-7c3aed?style=for-the-badge" alt="Experimental, not production-ready" />
+</p>
+
+<p>
+<img src="https://img.shields.io/badge/languages-French%20%7C%20German%20%7C%20Italian%20%7C%20English-blue" alt="Four languages" />
+<img src="https://img.shields.io/badge/NER%20categories-13-blue" alt="13 neural categories" />
+<img src="https://img.shields.io/badge/detection-regex%20%7C%20neural-blue" alt="Regex and neural detection" />
+<img src="https://img.shields.io/badge/data-synthetic-brightgreen" alt="Synthetic research data" />
+<img src="https://img.shields.io/badge/API%20key-none-brightgreen" alt="No API key required for local detection" />
+</p>
+
+**📄 [Read the v0.3 model card](docs/model_card_v0.3.md)** — data, training, evaluation and limitations
+
+<sub>Python package · local regex detection · optional XLM-RoBERTa inference · synthetic benchmarks</sub>
+
+</div>
+
+SwissPII combines rule-based detection with an optional XLM-RoBERTa token-classification
+model. It is intended for research, controlled evaluation and software engineering
+experimentation. It is not a guarantee of anonymization or regulatory compliance.
 
 ## Supported detection
 
