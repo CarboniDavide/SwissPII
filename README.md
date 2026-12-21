@@ -1,7 +1,8 @@
 # SwissPII
 
 SwissPII is an experimental, local-first Python project for detecting potentially
-personally identifiable information in French, German and Italian Swiss contexts.
+personally identifiable information in Swiss contexts, including French, German,
+Italian and English.
 
 It combines rule-based detection with an optional XLM-RoBERTa token-classification
 model. The project is intended for research, controlled evaluation and software
@@ -11,8 +12,9 @@ engineering experimentation.
 
 ## Supported detection
 
-SwissPII provides an extensible detector interface and supports the following entity
-categories:
+The neural label catalogue includes the following entity categories. The v0.3
+training dataset covers all of them in each of the four languages; coverage does not
+establish real-world accuracy.
 
 - Person names
 - Cities
@@ -23,12 +25,12 @@ categories:
 - Swiss dates
 - Swiss social security identifiers (AHV/AVS)
 - Swiss enterprise identifiers (UID)
-- Swiss and international IBAN values
+- IBAN values
 - Organizations
 
-Regex detectors provide format and checksum-based validation. Neural detection uses
-BIO-tagged character spans. Validation does not establish that an identifier is
-assigned to a real person.
+The regex detector covers a subset of these categories, including Swiss IBAN formats.
+Neural detection uses BIO-tagged character spans. Format and checksum validation
+does not establish that an identifier is assigned to a real person.
 
 ## Releases
 
@@ -36,10 +38,10 @@ assigned to a real person.
 |---|---|---|
 | v0.1 | PERSON, CITY, EMAIL, AHV_AVS | Research baseline |
 | v0.2 | Expanded Swiss PII categories | Experimental |
+| v0.3 | Four-language experimental baseline | Training and evaluation described in the model card |
 
-The v0.2 release is documented in
-[the v0.2 model card](docs/model_card_v0.2.md). Real-world performance has not been
-established.
+See the model cards for release-specific training and evaluation. Real-world
+performance has not been established.
 
 ## Installation
 
@@ -65,10 +67,7 @@ python -m pip install -e ".[huggingface]"
 from swisspii.detectors.regex_detector import RegexDetector
 
 detector = RegexDetector()
-entities = detector.detect(
-    "Contacter Marie Dupont au marie.dupont@example.invalid "
-    "ou au +41 79 123 45 67."
-)
+entities = detector.detect("Contact: synthetic.person@example.invalid")
 
 for entity in entities:
     print(entity.type, entity.value, entity.start, entity.end, entity.is_valid)
@@ -79,24 +78,34 @@ information.
 
 ## Neural evaluation
 
-Training and evaluation scripts are provided for reproducible synthetic experiments:
+To run the tests using the project container:
 
 ```powershell
 docker build -f Dockerfile.ml -t swisspii-ml:dev .
 docker run --rm swisspii-ml:dev sh -c "ruff check . && ruff format --check . && pytest -q"
 ```
 
-Evaluation outputs distinguish exact-span metrics, BIO/NER metrics and invalid BIO
-transitions. Synthetic performance must not be interpreted as real-world accuracy.
+To train a new v0.3 checkpoint from XLM-RoBERTa base and evaluate it, mount the
+workspace into the container:
+
+```powershell
+docker run --rm -e PYTHONPATH=/workspace/src -v "${PWD}:/workspace" -w /workspace swisspii-ml:dev python scripts/train_v03.py
+docker run --rm -e PYTHONPATH=/workspace/src -v "${PWD}:/workspace" -w /workspace swisspii-ml:dev python scripts/evaluate_v03.py
+```
+
+Training requires access to the base model and refuses to overwrite a non-empty
+output directory. Evaluation reports exact-span metrics on valid BIO sequences and
+counts excluded invalid sequences separately. Synthetic performance must not be
+interpreted as real-world accuracy.
 
 ## Publishing
 
-The `models/swisspii-baseline-v0.2` package can be verified and uploaded to Hugging
-Face with:
+After training and evaluation, a local v0.3 package can be checked and uploaded to a
+separate Hugging Face model repository:
 
 ```powershell
-python scripts/verify_hf_package.py
-python scripts/publish_model.py --repo Niniteddu/swisspii-baseline-v0.2
+python scripts/verify_hf_package.py --model-dir models/swisspii-baseline-v0.3
+python scripts/publish_model.py --model-dir models/swisspii-baseline-v0.3 --repo Niniteddu/swisspii-baseline-v0.3
 ```
 
 Set `HF_TOKEN` through your local Hugging Face authentication workflow before
@@ -117,6 +126,7 @@ publishing.
 - [Annotation policy](docs/annotation_policy.md)
 - [Baseline v0.1 model card](docs/model_card.md)
 - [Baseline v0.2 model card](docs/model_card_v0.2.md)
+- [Baseline v0.3 model card](docs/model_card_v0.3.md)
 - [MIT license](LICENSE)
 
 ## Attribution

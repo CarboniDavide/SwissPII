@@ -1,8 +1,13 @@
+import argparse
 from pathlib import Path
 
 
 def main() -> None:
-    model_dir = Path("models/swisspii-baseline-v0.2")
+    parser = argparse.ArgumentParser(
+        description="Check a local Hugging Face model package."
+    )
+    parser.add_argument("--model-dir", default="models/swisspii-baseline-v0.2")
+    model_dir = Path(parser.parse_args().model_dir)
     required = (
         "config.json",
         "tokenizer.json",

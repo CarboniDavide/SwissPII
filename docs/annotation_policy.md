@@ -68,3 +68,9 @@ Include sentences without personal information, including mentions of cities, na
 This annotation policy is part of the SwissPII project, distributed under the MIT License. See the LICENSE file in the source repository for the applicable terms.
 
 The policy is provided for research and engineering purposes only. It does not constitute legal advice or guarantee compliance with Swiss data protection legislation.
+
+## v0.3 language extension
+
+The v0.3 synthetic dataset additionally includes English. Existing entity boundaries,
+contextual rules and non-overlap requirements apply to English examples as well. This
+extension does not establish performance on real-world English documents.

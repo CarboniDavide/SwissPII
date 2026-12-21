@@ -249,3 +249,30 @@ class GeneralizationBenchmark:
             self._sample(sample_id, language, text, values)
             for sample_id, language, text, values in cases
         ]
+
+    def build_v4(self) -> list[DatasetSample]:
+        """Historical v0.2 challenge plus new English diagnostic examples."""
+        cases = [
+            (
+                "challenge-en-001",
+                "en",
+                "Avery Quinn submitted a residence application in Bern.",
+                [("PERSON", "Avery Quinn"), ("CITY", "Bern")],
+            ),
+            (
+                "challenge-en-002",
+                "en",
+                "For this request, write to example.person@example.invalid.",
+                [("EMAIL", "example.person@example.invalid")],
+            ),
+            (
+                "challenge-en-003",
+                "en",
+                "The word Zurich is used only as a geography example.",
+                [],
+            ),
+        ]
+        return self.build_v2() + [
+            self._sample(sample_id, language, text, values)
+            for sample_id, language, text, values in cases
+        ]

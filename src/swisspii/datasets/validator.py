@@ -7,7 +7,7 @@ from swisspii.datasets.generator import DatasetSample
 class DatasetValidator:
     """Validate synthetic NER dataset annotations."""
 
-    SUPPORTED_LANGUAGES = frozenset({"it", "fr", "de"})
+    SUPPORTED_LANGUAGES = frozenset({"it", "fr", "de", "en"})
     ALLOWED_LABELS = frozenset(EntityLabel)
 
     def validate_sample(self, sample: DatasetSample) -> None:

@@ -53,7 +53,7 @@ def main() -> None:
         folder_path=str(model_dir),
         repo_id=args.repo,
         repo_type="model",
-        commit_message="Publish SwissPII Baseline v0.2 Experimental",
+        commit_message="Publish SwissPII experimental model",
     )
     license_path = Path("LICENSE")
     if license_path.is_file():
