@@ -4,7 +4,7 @@ from swisspii.ml.neural_detector import NeuralNERDetector
 
 
 def main() -> None:
-    neural = NeuralNERDetector("models/swisspii-baseline-v0.2")
+    neural = NeuralNERDetector("models/swisspii-baseline-v0.3")
 
     engine = PIIEngine(
         [

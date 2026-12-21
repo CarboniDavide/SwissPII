@@ -6,11 +6,11 @@ from swisspii.datasets.builder import SyntheticDatasetBuilder
 
 
 def main() -> None:
-    datasets = SyntheticDatasetBuilder(seed=42).build_v4()
+    datasets = SyntheticDatasetBuilder(seed=42).build()
 
     report = BIOAudit().analyze(datasets)
 
-    output = Path("reports/bio_audit_v4.json")
+    output = Path("reports/bio_audit_v6.json")
     output.parent.mkdir(parents=True, exist_ok=True)
 
     output.write_text(

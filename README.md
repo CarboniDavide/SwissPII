@@ -122,14 +122,18 @@ To train a new v0.3 checkpoint from XLM-RoBERTa base and evaluate it, mount the
 workspace into the container:
 
 ```powershell
-docker run --rm -e PYTHONPATH=/workspace/src -v "${PWD}:/workspace" -w /workspace swisspii-ml:dev python scripts/train_v03.py
-docker run --rm -e PYTHONPATH=/workspace/src -v "${PWD}:/workspace" -w /workspace swisspii-ml:dev python scripts/evaluate_v03.py
+docker run --rm -e PYTHONPATH=/workspace/src -v "${PWD}:/workspace" -w /workspace swisspii-ml:dev python scripts/train.py
+docker run --rm -e PYTHONPATH=/workspace/src -v "${PWD}:/workspace" -w /workspace swisspii-ml:dev python scripts/evaluate.py
 ```
 
 Training requires access to the base model and refuses to overwrite a non-empty
 output directory. Evaluation reports exact-span metrics on valid BIO sequences and
 counts excluded invalid sequences separately. Synthetic performance must not be
 interpreted as real-world accuracy.
+
+The training and evaluation scripts generate the dataset in memory; no JSONL
+files in a local `datasets` directory are required. The v0.1 and v0.2 model cards
+are retained as historical release documentation, not as supported training paths.
 
 ## Publishing
 

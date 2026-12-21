@@ -32,7 +32,8 @@ class GeneralizationBenchmark:
             entities=tuple(sorted(entities, key=lambda entity: entity.start)),
         )
 
-    def build(self) -> list[DatasetSample]:
+    def build_initial(self) -> list[DatasetSample]:
+        """Build the initial multilingual benchmark."""
         return [
             self._sample(
                 "benchmark-fr-001",
@@ -107,7 +108,7 @@ class GeneralizationBenchmark:
             ),
         ]
 
-    def build_v2(self) -> list[DatasetSample]:
+    def build_core_challenge(self) -> list[DatasetSample]:
         """Build challenging multilingual evaluation samples."""
         cases = [
             (
@@ -186,7 +187,7 @@ class GeneralizationBenchmark:
             for sample_id, language, text, values in cases
         ]
 
-    def build_v3(self) -> list[DatasetSample]:
+    def build_expanded_challenge(self) -> list[DatasetSample]:
         """Build expanded held-out Swiss PII diagnostic samples."""
         cases = [
             (
@@ -250,7 +251,7 @@ class GeneralizationBenchmark:
             for sample_id, language, text, values in cases
         ]
 
-    def build_v4(self) -> list[DatasetSample]:
+    def build(self) -> list[DatasetSample]:
         """Historical v0.2 challenge plus new English diagnostic examples."""
         cases = [
             (
@@ -272,7 +273,7 @@ class GeneralizationBenchmark:
                 [],
             ),
         ]
-        return self.build_v2() + [
+        return self.build_core_challenge() + [
             self._sample(sample_id, language, text, values)
             for sample_id, language, text, values in cases
         ]

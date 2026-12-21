@@ -25,7 +25,7 @@ def main() -> None:
 
     encoder = TransformerDatasetEncoder(tokenizer)
 
-    samples = SyntheticDatasetBuilder(seed=42).build_v4()["train"]
+    samples = SyntheticDatasetBuilder(seed=42).build()["train"]
 
     dataset = SwissPIITokenDataset(samples, encoder)
 

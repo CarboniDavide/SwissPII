@@ -18,9 +18,7 @@ from swisspii.ml.trainer import SwissPIITrainer
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Train SwissPII v0.3 from the base model."
-    )
+    parser = argparse.ArgumentParser(description="Train SwissPII from the base model.")
     parser.add_argument("--output-dir", default="models/swisspii-baseline-v0.3")
     parser.add_argument(
         "--revision", default="main", help="Base model revision to resolve."
@@ -41,7 +39,7 @@ def main() -> None:
         model_name, revision=revision, use_fast=True, fix_mistral_regex=False
     )
     encoder = TransformerDatasetEncoder(tokenizer)
-    datasets = SyntheticDatasetBuilder(seed=seed).build_v6()
+    datasets = SyntheticDatasetBuilder(seed=seed).build()
     collator = TokenBatchCollator(tokenizer.pad_token_id)
     train = SwissPIITokenDataset(datasets["train"], encoder)
     validation = SwissPIITokenDataset(datasets["validation"], encoder)
@@ -67,7 +65,7 @@ def main() -> None:
     metadata = {
         "base_model": model_name,
         "base_revision": revision,
-        "dataset": "SyntheticDatasetBuilder.build_v6",
+        "dataset": "SyntheticDatasetBuilder.build",
         "split_sizes": {name: len(samples) for name, samples in datasets.items()},
         "seed": seed,
         "epochs": 1,

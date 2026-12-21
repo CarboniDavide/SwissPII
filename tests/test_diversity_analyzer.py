@@ -2,13 +2,23 @@ import unittest
 
 from swisspii.datasets.builder import SyntheticDatasetBuilder
 from swisspii.datasets.diversity_analyzer import DatasetDiversityAnalyzer
-from swisspii.datasets.generator import DatasetGenerator
+from swisspii.datasets.generator import DatasetSample
+from swisspii.datasets.template_registry import TemplateRegistry
 
 
 class TestDatasetDiversityAnalyzer(unittest.TestCase):
     def setUp(self):
         self.analyzer = DatasetDiversityAnalyzer()
-        self.generator = DatasetGenerator()
+        self.registry = TemplateRegistry()
+
+    def sample(self, template_id, person, city):
+        template = self.registry.get(template_id)
+        text, entities = self.registry.render(
+            template_id, {"PERSON": person, "CITY": city}
+        )
+        return DatasetSample(
+            f"{template_id}-{person}", template.language, text, entities
+        )
 
     def test_empty_dataset(self):
         report = self.analyzer.analyze([])
@@ -16,13 +26,8 @@ class TestDatasetDiversityAnalyzer(unittest.TestCase):
         self.assertEqual(report["structure_diversity_ratio"], 0.0)
 
     def test_same_structure(self):
-        first = self.generator.generate("fr", "Marie Dupont", "Lausanne")
-        second = self.generator.generate("fr", "Anna Keller", "Geneve")
-
-        # The original generator assigns the same ID.
-        from dataclasses import replace
-
-        second = replace(second, id="demo-fr-002")
+        first = self.sample("fr-admin-001", "Marie Dupont", "Lausanne")
+        second = self.sample("fr-admin-001", "Anna Keller", "Geneve")
 
         report = self.analyzer.analyze([first, second])
 
@@ -31,18 +36,18 @@ class TestDatasetDiversityAnalyzer(unittest.TestCase):
 
     def test_different_languages(self):
         samples = [
-            self.generator.generate("fr", "Marie Dupont", "Lausanne"),
-            self.generator.generate("de", "Marie Dupont", "Lausanne"),
+            self.sample("fr-admin-001", "Marie Dupont", "Lausanne"),
+            self.sample("de-admin-001", "Marie Dupont", "Lausanne"),
         ]
 
         report = self.analyzer.analyze(samples)
 
         self.assertEqual(report["unique_structures"], 2)
 
-    def test_v3_dataset(self):
-        datasets = SyntheticDatasetBuilder(seed=42).build_v3()
+    def test_multilingual_dataset(self):
+        datasets = SyntheticDatasetBuilder(seed=42).build()
 
         report = self.analyzer.analyze(datasets["train"])
 
-        self.assertEqual(report["samples"], 360)
-        self.assertEqual(report["unique_structures"], 6)
+        self.assertEqual(report["samples"], len(datasets["train"]))
+        self.assertGreater(report["unique_structures"], 6)

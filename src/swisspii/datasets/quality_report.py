@@ -3,7 +3,7 @@ from collections import Counter
 from pathlib import Path
 
 from swisspii.datasets.generator import DatasetSample
-from swisspii.datasets.template_registry import TemplateRegistry
+from swisspii.datasets.multilingual_templates import MultilingualTemplateRegistry
 from swisspii.datasets.validator import DatasetValidator
 
 
@@ -13,7 +13,7 @@ class DatasetQualityReporter:
     def __init__(self):
         self.validator = DatasetValidator()
         self.template_ids = tuple(
-            template.id for template in TemplateRegistry().list_templates()
+            template.id for template in MultilingualTemplateRegistry().list_templates()
         )
 
     def generate(

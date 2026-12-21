@@ -3,16 +3,23 @@ from dataclasses import replace
 
 from swisspii.datasets.generator import (
     DatasetEntity,
-    DatasetGenerator,
+    DatasetSample,
 )
 from swisspii.datasets.validator import DatasetValidator
 
 
 class TestDatasetValidator(unittest.TestCase):
     def setUp(self):
-        self.generator = DatasetGenerator()
         self.validator = DatasetValidator()
-        self.sample = self.generator.generate("fr", "Marie Dupont", "Lausanne")
+        self.sample = DatasetSample(
+            id="demo-fr-001",
+            language="fr",
+            text="Marie Dupont à Lausanne",
+            entities=(
+                DatasetEntity("PERSON", 0, 12),
+                DatasetEntity("CITY", 15, 23),
+            ),
+        )
 
     def test_valid_sample(self):
         self.validator.validate_sample(self.sample)

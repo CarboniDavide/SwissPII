@@ -40,7 +40,8 @@ recognition or of personal-data status in every context.
 
 ## Data and training
 
-Training uses the synthetic dataset produced by `SyntheticDatasetBuilder.build_v6`.
+Training uses the synthetic dataset produced by `SyntheticDatasetBuilder.build()`
+(called `build_v6` in the original checkpoint's training metadata).
 The splits are identity-disjoint and their exact texts do not overlap, but share
 templates and other values. Therefore their results do not demonstrate generalization
 to new templates or real documents. Synthetic identifiers can coincide with assigned

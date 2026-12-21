@@ -5,12 +5,12 @@ from swisspii.datasets.quality_report import DatasetQualityReporter
 
 
 def main() -> None:
-    datasets = SyntheticDatasetBuilder(seed=42).build_v3()
+    datasets = SyntheticDatasetBuilder(seed=42).build()
 
     reporter = DatasetQualityReporter()
     report = reporter.generate(datasets)
 
-    output = Path("reports/dataset_quality_v3.json")
+    output = Path("reports/dataset_quality_v6.json")
     reporter.export(report, output)
 
     print(f"Report generated: {output}")

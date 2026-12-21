@@ -4,9 +4,9 @@ from swisspii.benchmarks.generalization import GeneralizationBenchmark
 from swisspii.datasets.validator import DatasetValidator
 
 
-class TestGeneralizationV2(unittest.TestCase):
+class TestCoreChallenge(unittest.TestCase):
     def setUp(self):
-        self.samples = GeneralizationBenchmark().build_v2()
+        self.samples = GeneralizationBenchmark().build_core_challenge()
 
     def test_sample_count(self):
         self.assertEqual(len(self.samples), 9)

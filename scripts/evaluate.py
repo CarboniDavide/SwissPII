@@ -14,7 +14,7 @@ from swisspii.ml.span_metrics import EntitySpan, SpanMetrics
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Evaluate a SwissPII checkpoint.")
     parser.add_argument("--model-dir", default="models/swisspii-baseline-v0.3")
     args = parser.parse_args()
     model_path = Path(args.model_dir)
@@ -25,8 +25,8 @@ def main() -> None:
     model.eval()
     labels = tuple(model.config.id2label[i] for i in range(model.config.num_labels))
     decoder = SpanDecoder(labels, strict=False)
-    benchmark = GeneralizationBenchmark().build_v4()
-    splits = SyntheticDatasetBuilder(seed=42).build_v6()
+    benchmark = GeneralizationBenchmark().build()
+    splits = SyntheticDatasetBuilder(seed=42).build()
     checker = BenchmarkIndependenceChecker()
     independence = {
         name: checker.check(samples, benchmark) for name, samples in splits.items()

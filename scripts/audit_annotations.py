@@ -6,7 +6,7 @@ from swisspii.datasets.builder import SyntheticDatasetBuilder
 def main() -> None:
     auditor = AnnotationConsistencyAuditor()
 
-    datasets = SyntheticDatasetBuilder(seed=42).build_v4()
+    datasets = SyntheticDatasetBuilder(seed=42).build()
 
     for split, samples in datasets.items():
         report = auditor.analyze(samples)
@@ -15,7 +15,7 @@ def main() -> None:
         print(f"Issues: {len(report['issues'])}")
         print(f"Counts: {report['counts']}")
 
-    benchmark = GeneralizationBenchmark().build_v2()
+    benchmark = GeneralizationBenchmark().build()
     report = auditor.analyze(benchmark)
 
     print(f"\nChallenge: {report['samples']} samples")

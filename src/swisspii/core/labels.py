@@ -20,13 +20,3 @@ class EntityLabel(StrEnum):
 
     ORGANIZATION = "ORGANIZATION"
     DATE = "DATE"
-
-    @classmethod
-    def baseline_labels(cls) -> tuple["EntityLabel", ...]:
-        """Labels covered by the published v0.1 neural baseline."""
-        return (
-            cls.PERSON,
-            cls.CITY,
-            cls.EMAIL,
-            cls.AHV_AVS,
-        )

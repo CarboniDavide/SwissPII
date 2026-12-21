@@ -15,7 +15,7 @@ def main() -> None:
     )
 
     encoder = TransformerDatasetEncoder(tokenizer)
-    datasets = SyntheticDatasetBuilder(seed=42).build_v4()
+    datasets = SyntheticDatasetBuilder(seed=42).build()
 
     total_success = 0
     total_failed = 0

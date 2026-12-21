@@ -12,11 +12,11 @@ def main() -> None:
     parser.add_argument(
         "--repo",
         required=True,
-        help="Hugging Face repository ID, for example Niniteddu/swisspii-baseline-v0.2",
+        help="Hugging Face repository ID, for example Niniteddu/swisspii-baseline-v0.3",
     )
     parser.add_argument(
         "--model-dir",
-        default="models/swisspii-baseline-v0.2",
+        default="models/swisspii-baseline-v0.3",
     )
     parser.add_argument("--private", action="store_true")
     args = parser.parse_args()

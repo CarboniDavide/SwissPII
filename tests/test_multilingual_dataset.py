@@ -5,10 +5,10 @@ from swisspii.datasets.builder import SyntheticDatasetBuilder
 from swisspii.datasets.validator import DatasetValidator
 
 
-def test_v6_covers_each_label_in_each_language_and_is_reproducible():
+def test_dataset_covers_each_label_in_each_language_and_is_reproducible():
     builder = SyntheticDatasetBuilder(seed=42)
-    splits = builder.build_v6()
-    assert splits == builder.build_v6()
+    splits = builder.build()
+    assert splits == builder.build()
     for samples in splits.values():
         DatasetValidator().validate_dataset(samples)
         for language in ("fr", "de", "it", "en"):
@@ -23,8 +23,10 @@ def test_v6_covers_each_label_in_each_language_and_is_reproducible():
             assert any(not sample.entities for sample in language_samples)
 
 
-def test_v6_split_isolation_and_challenge_text_independence():
-    splits = SyntheticDatasetBuilder(seed=42).build_v6()
+def test_split_isolation_and_challenge_text_independence():
+    splits = SyntheticDatasetBuilder(seed=42).build()
+    ids = [sample.id for samples in splits.values() for sample in samples]
+    assert len(ids) == len(set(ids))
     persons = []
     texts = []
     for samples in splits.values():
@@ -41,7 +43,7 @@ def test_v6_split_isolation_and_challenge_text_independence():
         for j in range(i + 1, len(persons)):
             assert not persons[i] & persons[j]
             assert not texts[i] & texts[j]
-    benchmark = GeneralizationBenchmark().build_v4()
+    benchmark = GeneralizationBenchmark().build()
     DatasetValidator().validate_dataset(benchmark)
     for samples in splits.values():
         assert (

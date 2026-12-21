@@ -6,7 +6,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Check a local Hugging Face model package."
     )
-    parser.add_argument("--model-dir", default="models/swisspii-baseline-v0.2")
+    parser.add_argument("--model-dir", default="models/swisspii-baseline-v0.3")
     model_dir = Path(parser.parse_args().model_dir)
     required = (
         "config.json",

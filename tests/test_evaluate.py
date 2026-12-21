@@ -12,11 +12,11 @@ pytest.importorskip("transformers")
 from swisspii.datasets.generator import DatasetEntity, DatasetSample  # noqa: E402
 
 spec = importlib.util.spec_from_file_location(
-    "evaluate_v03", Path(__file__).resolve().parents[1] / "scripts" / "evaluate_v03.py"
+    "evaluate", Path(__file__).resolve().parents[1] / "scripts" / "evaluate.py"
 )
 assert spec is not None and spec.loader is not None
-evaluate_v03 = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(evaluate_v03)
+evaluate = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(evaluate)
 
 
 def test_invalid_bio_is_excluded_and_reported(monkeypatch, tmp_path):
@@ -53,24 +53,24 @@ def test_invalid_bio_is_excluded_and_reported(monkeypatch, tmp_path):
     test_samples = [sample("good", "good"), sample("bad", "bad")]
     benchmark = [sample("challenge", "different")]
     monkeypatch.setattr(
-        evaluate_v03.AutoTokenizer, "from_pretrained", lambda *a, **k: Tokenizer()
+        evaluate.AutoTokenizer, "from_pretrained", lambda *a, **k: Tokenizer()
     )
     monkeypatch.setattr(
-        evaluate_v03.AutoModelForTokenClassification,
+        evaluate.AutoModelForTokenClassification,
         "from_pretrained",
         lambda *a, **k: Model(),
     )
     monkeypatch.setattr(
-        evaluate_v03.GeneralizationBenchmark, "build_v4", lambda self: benchmark
+        evaluate.GeneralizationBenchmark, "build", lambda self: benchmark
     )
     monkeypatch.setattr(
-        evaluate_v03.SyntheticDatasetBuilder,
-        "build_v6",
+        evaluate.SyntheticDatasetBuilder,
+        "build",
         lambda self: {"train": [], "validation": [], "test": test_samples},
     )
-    monkeypatch.setattr(sys, "argv", ["evaluate_v03", "--model-dir", str(tmp_path)])
+    monkeypatch.setattr(sys, "argv", ["evaluate", "--model-dir", str(tmp_path)])
 
-    evaluate_v03.main()
+    evaluate.main()
     report = json.loads((tmp_path / "evaluation.json").read_text(encoding="utf-8"))
     result = report["groups"]["synthetic_test"]["en"]
     assert result["evaluated_samples"] == 1
