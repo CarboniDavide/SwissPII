@@ -23,6 +23,15 @@ designed to identify potentially personal information in Swiss contexts in Frenc
 German, Italian and English. It is fine-tuned from `FacebookAI/xlm-roberta-base`,
 not from a previous SwissPII checkpoint.
 
+## Source code and document API
+
+The [SwissPII source code](https://github.com/CarboniDavide/SwissPII) includes an
+optional experimental HTTP API for local PDF text extraction and OCR. The API uses
+regex detection by default and does not load this neural model unless explicitly
+configured. It does not redact or anonymize PDFs. See the
+[document API guide](https://github.com/CarboniDavide/SwissPII/blob/main/docs/document_api.md)
+for setup, limitations, privacy and dependency licensing.
+
 ## Entity categories
 
 PERSON, CITY, EMAIL, AHV_AVS, ADDRESS, STREET, POSTAL_CODE, CANTON, PHONE, UID,
