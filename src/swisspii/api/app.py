@@ -1,3 +1,4 @@
+import os
 from typing import Literal
 
 from fastapi import FastAPI, Request
@@ -8,6 +9,7 @@ from starlette.concurrency import run_in_threadpool
 
 from swisspii.api.multipart import read_pdf_upload
 from swisspii.core.engine import PIIEngine
+from swisspii.detectors.base import BaseDetector
 from swisspii.detectors.regex_detector import RegexDetector
 from swisspii.documents.analyzer import DocumentAnalyzer
 from swisspii.documents.models import DocumentError, DocumentLimits
@@ -82,6 +84,33 @@ _SUCCESS_EXAMPLE = {
 }
 
 
+def _default_engine() -> PIIEngine:
+    model_path = os.environ.get("SWISSPII_NEURAL_MODEL_PATH")
+    mode = os.environ.get("SWISSPII_DETECTION_MODE")
+    if mode is None:
+        mode = "both" if model_path is not None else "regex"
+    if mode not in {"regex", "neural", "both"}:
+        raise ValueError("SWISSPII_DETECTION_MODE must be regex, neural, or both")
+
+    detectors: list[BaseDetector] = []
+    if mode in {"regex", "both"}:
+        detectors.append(RegexDetector())
+    if mode in {"neural", "both"}:
+        if model_path is None or not model_path.strip():
+            raise ValueError("SWISSPII_NEURAL_MODEL_PATH must not be empty")
+        try:
+            from swisspii.detectors.neural_adapter import NeuralDetectorAdapter
+            from swisspii.ml.neural_detector import NeuralNERDetector
+        except ModuleNotFoundError as error:
+            if error.name not in {"torch", "transformers"}:
+                raise
+            raise RuntimeError(
+                "Neural detection requires torch and transformers"
+            ) from error
+        detectors.append(NeuralDetectorAdapter(NeuralNERDetector(model_path)))
+    return PIIEngine(detectors)
+
+
 def create_app(
     engine: PIIEngine | None = None,
     limits: DocumentLimits | None = None,
@@ -91,7 +120,7 @@ def create_app(
     if analyzer is not None and (engine is not None or limits is not None):
         raise ValueError("Provide either an analyzer or an engine and limits")
     service = analyzer or DocumentAnalyzer(
-        engine=engine or PIIEngine([RegexDetector()]),
+        engine=engine if engine is not None else _default_engine(),
         limits=limits,
     )
     application = FastAPI(

@@ -25,6 +25,56 @@ docker build -f Dockerfile.documents -t swisspii-documents:dev .
 docker run --rm -p 127.0.0.1:8000:8000 swisspii-documents:dev
 ```
 
+### Choose the detectors
+
+If you do not already have a `.env` file, copy the example and edit it:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Set `SWISSPII_DETECTION_MODE` to one of:
+
+- `regex`: use only regex detection; no neural dependencies or checkpoint are needed.
+- `neural`: use only the neural model.
+- `both`: use both detectors; results can overlap or duplicate one another.
+
+For `neural` or `both`, also set `SWISSPII_NEURAL_MODEL_PATH=/model` in `.env`
+and mount the local checkpoint as shown below. The mode is selected at service
+startup, not per request; restart the container after changing `.env`. Docker
+reads the file only when passed `--env-file .env`; the Python API does not load
+`.env` automatically. The file is local and excluded from Git and the build context.
+
+For regex-only detection with the standard image:
+
+```powershell
+docker run --rm --env-file .env -p 127.0.0.1:8000:8000 swisspii-documents:dev
+```
+
+### Enable neural detection
+
+The standard document image does not include PyTorch or Transformers. To build a
+CPU image with both document and neural dependencies, first build the project's ML
+image, then use it as the document image's base:
+
+```powershell
+docker build -f Dockerfile.ml -t swisspii-ml:dev .
+docker build -f Dockerfile.documents --build-arg BASE_IMAGE=swisspii-ml:dev -t swisspii-documents-ml:dev .
+docker run --rm --env-file .env -p 127.0.0.1:8000:8000 -v "${PWD}\models\swisspii-baseline-v0.3:/model:ro" swisspii-documents-ml:dev
+```
+
+`SWISSPII_NEURAL_MODEL_PATH` must point to an existing local checkpoint directory
+inside the container. When the mode is `neural` or `both`, a missing or empty
+path, missing dependencies or an invalid checkpoint prevents startup; the API does
+not fall back silently or download model weights. In `regex` mode, the model path
+is ignored, so it can remain configured when switching modes. Invalid modes also
+prevent startup.
+
+For backward compatibility, if `SWISSPII_DETECTION_MODE` is not set, the API uses
+both detectors when `SWISSPII_NEURAL_MODEL_PATH` is set and regex alone otherwise.
+Checkpoints and other local artifacts are excluded from the Docker build context
+and mounted separately.
+
 The service has no built-in authentication or TLS. Do not expose it to untrusted
 networks without appropriate isolation, authentication, rate limiting, transport
 security and request-size limits at the reverse proxy.
@@ -113,8 +163,7 @@ from swisspii.detectors.regex_detector import RegexDetector
 app = create_app(engine=PIIEngine([RegexDetector()]))
 ```
 
-To add the optional neural adapter, install the ML dependencies and configure a
-local checkpoint yourself. The service does not download one. Model context limits
-can cause a page to fail with `DETECTION_FAILED`; text is not silently truncated.
+An injected engine takes precedence over the environment variables. Model context
+limits can cause a page to fail with `DETECTION_FAILED`; text is not silently truncated.
 There was no pre-existing HTTP text endpoint in this repository; no such endpoint
 is modified by this service.

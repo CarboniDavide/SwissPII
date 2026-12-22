@@ -102,7 +102,8 @@ information.
 
 An optional experimental HTTP service analyzes text-based and scanned PDFs using
 local Tesseract OCR. It does not redact PDFs or guarantee complete PII detection.
-The default service uses regex detection only.
+The default service uses regex detection only. Configure regex, neural, or both
+with a `.env` file and a local checkpoint as described in the document API guide.
 
 See the [document API guide](docs/document_api.md) for Docker setup, request and
 response contracts, privacy limits and dependency licensing. In particular,

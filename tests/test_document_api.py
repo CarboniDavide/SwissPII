@@ -1,5 +1,7 @@
 import io
 import subprocess
+import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -18,6 +20,7 @@ from swisspii.detectors.regex_detector import RegexDetector  # noqa: E402
 from swisspii.documents.analyzer import DocumentAnalyzer  # noqa: E402
 from swisspii.documents.models import DocumentLimits, ExtractedPage, PageError  # noqa: E402
 from swisspii.documents.ocr import TesseractOCR  # noqa: E402
+from swisspii.ml.span_metrics import EntitySpan  # noqa: E402
 
 EMAIL = "synthetic.person@example.invalid"
 
@@ -138,6 +141,126 @@ def test_http_adapter_uses_injected_engine():
     response = upload(http, make_pdf([("text", 0)]))
     assert response.status_code == 200
     assert [entity["label"] for entity in response.json()["entities"]] == ["PERSON"]
+
+
+def test_default_app_uses_regex_without_neural_configuration(monkeypatch):
+    monkeypatch.delenv("SWISSPII_DETECTION_MODE", raising=False)
+    monkeypatch.delenv("SWISSPII_NEURAL_MODEL_PATH", raising=False)
+    response = upload(TestClient(create_app()), make_pdf([("text", 0)]))
+    assert response.status_code == 200
+    assert [entity["label"] for entity in response.json()["entities"]] == ["EMAIL"]
+
+
+def test_configured_neural_detector_is_used_with_regex(monkeypatch):
+    loaded_paths = []
+
+    class FakeNeuralDetector:
+        def __init__(self, path):
+            loaded_paths.append(path)
+
+        def detect(self, text):
+            return [EntitySpan("PERSON", 0, 7)]
+
+    monkeypatch.setitem(
+        sys.modules,
+        "swisspii.ml.neural_detector",
+        SimpleNamespace(NeuralNERDetector=FakeNeuralDetector),
+    )
+    monkeypatch.delenv("SWISSPII_DETECTION_MODE", raising=False)
+    monkeypatch.setenv("SWISSPII_NEURAL_MODEL_PATH", "/local/model")
+
+    response = upload(TestClient(create_app()), make_pdf([("text", 0)]))
+    assert response.status_code == 200
+    assert loaded_paths == ["/local/model"]
+    assert {entity["label"] for entity in response.json()["entities"]} == {
+        "PERSON",
+        "EMAIL",
+    }
+
+
+@pytest.mark.parametrize(
+    ("mode", "expected_labels", "expected_paths"),
+    [
+        ("regex", {"EMAIL"}, []),
+        ("neural", {"PERSON"}, ["/local/model"]),
+        ("both", {"EMAIL", "PERSON"}, ["/local/model"]),
+    ],
+)
+def test_detection_mode_selects_detectors(
+    monkeypatch, mode, expected_labels, expected_paths
+):
+    loaded_paths = []
+
+    class FakeNeuralDetector:
+        def __init__(self, path):
+            loaded_paths.append(path)
+
+        def detect(self, text):
+            return [EntitySpan("PERSON", 0, 7)]
+
+    monkeypatch.setitem(
+        sys.modules,
+        "swisspii.ml.neural_detector",
+        SimpleNamespace(NeuralNERDetector=FakeNeuralDetector),
+    )
+    monkeypatch.setenv("SWISSPII_DETECTION_MODE", mode)
+    monkeypatch.setenv("SWISSPII_NEURAL_MODEL_PATH", "/local/model")
+
+    response = upload(TestClient(create_app()), make_pdf([("text", 0)]))
+    assert response.status_code == 200
+    assert {
+        entity["label"] for entity in response.json()["entities"]
+    } == expected_labels
+    assert loaded_paths == expected_paths
+
+
+@pytest.mark.parametrize("mode", ["", "invalid", "REGEX"])
+def test_invalid_detection_mode_is_rejected(monkeypatch, mode):
+    monkeypatch.setenv("SWISSPII_DETECTION_MODE", mode)
+    with pytest.raises(ValueError, match="SWISSPII_DETECTION_MODE"):
+        create_app()
+
+
+@pytest.mark.parametrize("mode", ["neural", "both"])
+def test_neural_modes_require_a_model_path(monkeypatch, mode):
+    monkeypatch.setenv("SWISSPII_DETECTION_MODE", mode)
+    monkeypatch.delenv("SWISSPII_NEURAL_MODEL_PATH", raising=False)
+    with pytest.raises(ValueError, match="SWISSPII_NEURAL_MODEL_PATH"):
+        create_app()
+
+
+def test_empty_neural_model_path_is_rejected(monkeypatch):
+    monkeypatch.delenv("SWISSPII_DETECTION_MODE", raising=False)
+    monkeypatch.setenv("SWISSPII_NEURAL_MODEL_PATH", " ")
+    with pytest.raises(ValueError, match="SWISSPII_NEURAL_MODEL_PATH"):
+        create_app()
+
+
+def test_invalid_neural_checkpoint_prevents_startup(monkeypatch):
+    class InvalidNeuralDetector:
+        def __init__(self, path):
+            raise ValueError("Invalid checkpoint")
+
+    monkeypatch.setitem(
+        sys.modules,
+        "swisspii.ml.neural_detector",
+        SimpleNamespace(NeuralNERDetector=InvalidNeuralDetector),
+    )
+    monkeypatch.delenv("SWISSPII_DETECTION_MODE", raising=False)
+    monkeypatch.setenv("SWISSPII_NEURAL_MODEL_PATH", "/local/model")
+    with pytest.raises(ValueError, match="Invalid checkpoint"):
+        create_app()
+
+
+def test_injected_engine_takes_precedence_over_neural_configuration(monkeypatch):
+    monkeypatch.setenv("SWISSPII_DETECTION_MODE", "invalid")
+    monkeypatch.setenv("SWISSPII_NEURAL_MODEL_PATH", " ")
+    response = upload(
+        TestClient(create_app(engine=PIIEngine([RegexDetector()]))),
+        make_pdf([("text", 0)]),
+    )
+    assert response.status_code == 200
+    assert [entity["label"] for entity in response.json()["entities"]] == ["EMAIL"]
 
 
 def test_detector_failure_does_not_log_private_text(caplog):
