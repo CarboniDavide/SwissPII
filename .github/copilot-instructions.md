@@ -2,7 +2,7 @@
 
 ## Project mission and release status
 
-SwissPII is an experimental, multilingual Python project for detecting potentially personally identifiable information in Swiss contexts (French, German and Italian). It combines rule-based detection with an optional XLM-RoBERTa token-classification model. The current neural checkpoint is **SwissPII Baseline v0.1 Experimental**, not production-ready. Do not claim regulatory compliance, safe anonymization, or real-world accuracy.
+SwissPII is an experimental, multilingual Python project for detecting potentially personally identifiable information in Swiss contexts (French, German, Italian and English). It combines rule-based detection with an optional XLM-RoBERTa token-classification model. The current neural checkpoint is **SwissPII Baseline v0.3 Experimental**, not production-ready. Do not claim regulatory compliance, safe anonymization, or real-world accuracy.
 
 The repository is maintained by Davide Carboni. Prefer small, reviewable, object-oriented changes with tests and explicit assumptions. **Inspect the actual repository before editing**; this document is a guide based on the known architecture, not a substitute for reading the current code.
 
@@ -16,13 +16,13 @@ The repository is maintained by Davide Carboni. Prefer small, reviewable, object
 - `src/swisspii/datasets/`: synthetic generation, template registries, value provider, splitting, validation, quality/diversity reporting, BIO encoding/audit, and Transformer token alignment.
 - `src/swisspii/benchmarks/`: held-out diagnostic examples and an exact-text independence checker. Exact-text independence does not imply semantic or template independence.
 - `src/swisspii/ml/`: Transformer encoder integration, PyTorch dataset, dynamic-padding collator, trainer, token/BIO metrics, `EntitySpan`/`SpanMetrics`, `SpanDecoder`, and optional `NeuralNERDetector`.
-- `tests/`: unit and regression tests. `scripts/`: audits, evaluation, training and integration smoke tests. `docs/annotation_policy.md` is the source of truth for annotation conventions; `docs/model_card.md` documents the model release.
+- `tests/`: unit and regression tests. `scripts/`: audits, evaluation, training and integration smoke tests. `docs/annotation_policy.md` is the source of truth for annotation conventions; `docs/model_card_v0.3.md` documents the current model release. `docs/model_card.md` and `docs/model_card_v0.2.md` are archived v0.1/v0.2 documentation.
 
 ## Data and model contracts
 
 - `DatasetSample` has `id`, `language`, `text`, and `entities`; `DatasetEntity` contains `label`, `start`, `end`. Confirm exact definitions in `datasets/generator.py` before changing APIs.
 - Offsets are zero-based character offsets with an **exclusive** end. The original substring must equal `text[start:end]`; never silently shift spans or normalize text before applying offsets.
-- Supported v0.1 NER categories: `PERSON`, `CITY`, `EMAIL`, `AHV_AVS`; BIO labels use `B-`, `I-`, and `O`. Transformer special tokens and padding labels use `-100`.
+- Supported v0.3 NER categories: `PERSON`, `CITY`, `EMAIL`, `AHV_AVS`, `ADDRESS`, `STREET`, `POSTAL_CODE`, `CANTON`, `PHONE`, `UID`, `IBAN`, `ORGANIZATION`, and `DATE`; BIO labels use `B-`, `I-`, and `O`. Transformer special tokens and padding labels use `-100`.
 - Respect `docs/annotation_policy.md`: a `CITY` is annotated when relevant to identifiable personal information, not merely because a place name appears; an entire email is one `EMAIL` span, never separate `PERSON` pieces.
 - Fast tokenizer offset mappings must be checked. Reject invalid or crossing spans, unaccounted truncation, and inconsistent sequence lengths; do not silently drop examples or invalid BIO predictions.
 - `SpanDecoder` is strict about invalid `I-` transitions. Report invalid BIO sequences separately from entity-level false positives and false negatives.
@@ -30,10 +30,9 @@ The repository is maintained by Davide Carboni. Prefer small, reviewable, object
 
 ## Known baseline and evaluation limits
 
-- Synthetic v4: 723 train, 240 validation, 240 test samples (1,203 total); 9 additional challenge examples in the initial v0.2 challenge set.
-- Baseline: `FacebookAI/xlm-roberta-base`, fine-tuned for one epoch on synthetic data, seed 42, batch size 4, AdamW, learning rate `2e-5`.
-- Reported train loss `0.2873`, validation loss `0.0029`. Synthetic v4 BIO/subword evaluation gave F1 `1.0000` by category; nine-example challenge exact-span F1 was `0.6667` for each of FR/DE/IT, with one invalid BIO sequence per language.
-- Observed errors: false-positive city mentions in non-personal contexts; email subwords confused with person names; invalid BIO transitions. Do not overstate generalization from these small synthetic evaluations.
+- Synthetic v6: 2,344 train, 784 validation, 784 test samples. The v0.3 checkpoint was fine-tuned from `FacebookAI/xlm-roberta-base` for one epoch, seed 42, batch size 4, AdamW, learning rate `2e-5`.
+- Reported v0.3 train loss `0.2693`, validation loss `0.0051`. Synthetic test exact-span F1 was `1.0000` in each language, with no invalid BIO sequences; the 12-example diagnostic challenge was not representative and is documented in `docs/model_card_v0.3.md`.
+- Historical v0.1/v0.2 cards and metrics remain for provenance only. Their Hugging Face checkpoints were removed and must not be presented as available releases.
 - A tokenizer regex warning appeared when reloading the saved local tokenizer under Transformers 4.57.x; investigate compatibility before changing tokenizer settings or comparing model versions.
 - Last user-reported full regression run: **142 passed, 12 subtests passed** at neural-adapter integration. Subsequent smoke tests succeeded; always run current tests instead of assuming this count remains current.
 
@@ -64,8 +63,8 @@ For local changes not yet baked into the image, rebuild first. Neural inference/
 - The project and fine-tuned weights are intended to use **MIT**; retain the root `LICENSE` and copyright notice (Davide Carboni, 2026), plus upstream XLM-RoBERTa attribution and terms.
 - `/models` is intentionally in `.gitignore` for GitHub. Never force-add model weights, checkpoints, caches, `.env` files or access tokens to Git.
 - GitHub source repository: `https://github.com/CarboniDavide/SwissPII`.
-- Hugging Face model repository: `https://huggingface.co/carbonidavide/swisspii-baseline-v0.1`. The model repository has its own `README.md` Model Card and `LICENSE`; `docs/model_card.md` is the versioned documentation copy. Keep them consistent.
-- A saved checkpoint has been uploaded and independently downloaded for a successful inference smoke test. Do not assume the model is public unless verified.
+- v0.1 and v0.2 Hugging Face repositories have been removed. Do not restore or link those model repository names.
+- The current public Hugging Face target, when published, is `carbonidavide/swisspii-baseline-v0.3`; its model card and license must remain consistent with the repository documentation.
 - Before a public release, check licenses, model card, dependency versions, exact base-model revision, privacy/security of artifacts, and reproducibility. Clearly label the release **Experimental / Not production-ready**.
 - The MIT warranty disclaimer is not a promise of absolute immunity from applicable legal obligations. Never present SwissPII as a sole anonymization or compliance mechanism.
 

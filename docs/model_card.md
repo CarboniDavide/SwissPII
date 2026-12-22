@@ -17,6 +17,11 @@ tags:
 
 # SwissPII Baseline v0.1 Experimental
 
+> **Archived release.** This historical model card describes an experimental
+> checkpoint that was removed from Hugging Face. The v0.1 weights are no longer
+> available from the SwissPII Hugging Face repository and this release is not
+> supported as a current training or inference target.
+
 **SwissPII** is an experimental multilingual named entity recognition (NER) model developed by Davide Carboni to explore the detection of personally identifiable information (PII) in Swiss-language contexts.
 
 It is fine-tuned from XLM-RoBERTa Base and currently supports French, German and Italian.

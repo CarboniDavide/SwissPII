@@ -1,5 +1,10 @@
 # SwissPII Baseline v0.2 Experimental
 
+> **Archived release.** This historical model card describes an experimental
+> checkpoint that was removed from Hugging Face. The v0.2 weights are no longer
+> available from the SwissPII Hugging Face repository and this release is not
+> supported as a current training or inference target.
+
 This release extends the experimental v0.1 checkpoint with expanded Swiss PII labels:
 ADDRESS, STREET, POSTAL_CODE, CANTON, PHONE, UID, IBAN, ORGANIZATION and DATE.
 

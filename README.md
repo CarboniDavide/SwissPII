@@ -58,12 +58,14 @@ does not establish that an identifier is assigned to a real person.
 
 | Release | Scope | Status |
 |---|---|---|
-| v0.1 | PERSON, CITY, EMAIL, AHV_AVS | Research baseline |
-| v0.2 | Expanded Swiss PII categories | Experimental |
+| v0.1 | PERSON, CITY, EMAIL, AHV_AVS | Retired; removed from Hugging Face |
+| v0.2 | Expanded Swiss PII categories | Retired; removed from Hugging Face |
 | v0.3 | Four-language experimental baseline | Training and evaluation described in the model card |
 
-See the model cards for release-specific training and evaluation. Real-world
-performance has not been established.
+The v0.1 and v0.2 cards remain available as historical documentation, but their
+checkpoints are no longer published on Hugging Face and are not supported by the
+repository. Only the v0.3 training and evaluation workflow is current. Real-world
+performance for v0.3 has not been established.
 
 ## Installation
 
@@ -162,8 +164,8 @@ publishing.
 ## Documentation
 
 - [Annotation policy](docs/annotation_policy.md)
-- [Baseline v0.1 model card](docs/model_card.md)
-- [Baseline v0.2 model card](docs/model_card_v0.2.md)
+- [Archived baseline v0.1 model card](docs/model_card.md)
+- [Archived baseline v0.2 model card](docs/model_card_v0.2.md)
 - [Baseline v0.3 model card](docs/model_card_v0.3.md)
 - [MIT license](LICENSE)
 
