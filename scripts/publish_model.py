@@ -12,7 +12,7 @@ def main() -> None:
     parser.add_argument(
         "--repo",
         required=True,
-        help="Hugging Face repository ID, for example Niniteddu/swisspii-baseline-v0.3",
+        help="Hugging Face repository ID, for example carbonidavide/swisspii-baseline-v0.3",
     )
     parser.add_argument(
         "--model-dir",

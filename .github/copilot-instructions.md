@@ -64,7 +64,7 @@ For local changes not yet baked into the image, rebuild first. Neural inference/
 - The project and fine-tuned weights are intended to use **MIT**; retain the root `LICENSE` and copyright notice (Davide Carboni, 2026), plus upstream XLM-RoBERTa attribution and terms.
 - `/models` is intentionally in `.gitignore` for GitHub. Never force-add model weights, checkpoints, caches, `.env` files or access tokens to Git.
 - GitHub source repository: `https://github.com/CarboniDavide/SwissPII`.
-- Hugging Face model repository: `https://huggingface.co/Niniteddu/swisspii-baseline-v0.1`. The model repository has its own `README.md` Model Card and `LICENSE`; `docs/model_card.md` is the versioned documentation copy. Keep them consistent.
+- Hugging Face model repository: `https://huggingface.co/carbonidavide/swisspii-baseline-v0.1`. The model repository has its own `README.md` Model Card and `LICENSE`; `docs/model_card.md` is the versioned documentation copy. Keep them consistent.
 - A saved checkpoint has been uploaded and independently downloaded for a successful inference smoke test. Do not assume the model is public unless verified.
 - Before a public release, check licenses, model card, dependency versions, exact base-model revision, privacy/security of artifacts, and reproducibility. Clearly label the release **Experimental / Not production-ready**.
 - The MIT warranty disclaimer is not a promise of absolute immunity from applicable legal obligations. Never present SwissPII as a sole anonymization or compliance mechanism.

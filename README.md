@@ -143,7 +143,7 @@ separate Hugging Face model repository:
 
 ```powershell
 python scripts/verify_hf_package.py --model-dir models/swisspii-baseline-v0.3
-python scripts/publish_model.py --model-dir models/swisspii-baseline-v0.3 --repo Niniteddu/swisspii-baseline-v0.3
+python scripts/publish_model.py --model-dir models/swisspii-baseline-v0.3 --repo carbonidavide/swisspii-baseline-v0.3
 ```
 
 Set `HF_TOKEN` through your local Hugging Face authentication workflow before
